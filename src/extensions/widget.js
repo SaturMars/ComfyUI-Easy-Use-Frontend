@@ -41,6 +41,14 @@ const ipa_faceid_presets = [
     ...['FACEID PORTRAIT (style transfer)', 'FACEID PORTRAIT UNNORM - SDXL only (strong)']
 ]
 // Nodes List
+// Exhaustive list of every node class name registered by this node pack.
+// Used to scope nodeCreated() so we only touch our own nodes — `cnr_id` is delayed
+// and `comfyClass.startsWith("easy ")` collides with other packs that share the prefix.
+const OWN_NODES = new Set([
+    "easy LLLiteLoader", "easy PassOrNone", "easy XYInputs: CFG Scale", "easy XYInputs: Checkpoint", "easy XYInputs: ControlNet", "easy XYInputs: Denoise", "easy XYInputs: DiffusionModel", "easy XYInputs: FluxGuidance", "easy XYInputs: Lora", "easy XYInputs: ModelMergeBlocks", "easy XYInputs: NegativeCond", "easy XYInputs: NegativeCondList", "easy XYInputs: PositiveCond", "easy XYInputs: PositiveCondList", "easy XYInputs: PromptSR", "easy XYInputs: Sampler/Scheduler", "easy XYInputs: Seeds++ Batch", "easy XYInputs: Steps", "easy XYPlot", "easy XYPlotAdvanced",
+    "easy a1111Loader", "easy ab", "easy anythingIndexSwitch", "easy anythingInversedSwitch", "easy applyBrushNet", "easy applyFooocusInpaint", "easy applyInpaint", "easy applyPowerPaint", "easy batchAnything", "easy blocker", "easy boolean", "easy cascadeKSampler", "easy cascadeLoader", "easy ckptNames", "easy cleanGpuUsed", "easy clearCacheAll", "easy clearCacheKey", "easy comfyLoader", "easy compare", "easy conditioningIndexSwitch", "easy controlnetLoader", "easy controlnetLoader++", "easy controlnetLoaderADV", "easy controlnetNames", "easy controlnetStack", "easy controlnetStackApply", "easy convertAnything", "easy detailerFix", "easy diffusionModelLoader", "easy float", "easy fluxLoader", "easy forLoopEnd", "easy forLoopStart", "easy fullCascadeKSampler", "easy fullLoader", "easy fullkSampler", "easy globalSeed", "easy hiresFix", "easy humanSegmentation", "easy hunyuanDiTLoader", "easy icLightApply", "easy if", "easy ifElse", "easy imageBatchToImageList", "easy imageChooser", "easy imageColorMatch", "easy imageConcat", "easy imageCount", "easy imageCropFromMask", "easy imageDetailTransfer", "easy imageHSVMask", "easy imageIndexSwitch", "easy imageInsetCrop", "easy imageInterrogator", "easy imageListToImageBatch", "easy imagePixelPerfect", "easy imageRatio", "easy imageRemBg", "easy imageSave", "easy imageScaleDown", "easy imageScaleDownBy", "easy imageScaleDownToSize", "easy imageScaleToNormPixels", "easy imageSize", "easy imageSizeByLongerSide", "easy imageSizeBySide", "easy imageSplitGrid", "easy imageSplitList", "easy imageSplitTiles", "easy imageSwitch", "easy imageTilesFromBatch", "easy imageToBase64", "easy imageToMask", "easy imageUncropFromBBOX", "easy imagesCountInDirectory", "easy imagesSplitImage", "easy indexAnything", "easy injectNoiseToLatent", "easy instantIDApply", "easy instantIDApplyADV", "easy int",
+    "easy ipadapterApply", "easy ipadapterApplyADV", "easy ipadapterApplyEmbeds", "easy ipadapterApplyEncoder", "easy ipadapterApplyFaceIDKolors", "easy ipadapterApplyFromParams", "easy ipadapterApplyRegional", "easy ipadapterStyleComposition", "easy isFileExist", "easy isMaskEmpty", "easy isNone", "easy isSDXL", "easy joinImageBatch", "easy joyCaption2API", "easy joyCaption3API", "easy kSampler", "easy kSamplerCustom", "easy kSamplerDownscaleUnet", "easy kSamplerInpainting", "easy kSamplerLayerDiffusion", "easy kSamplerSDTurbo", "easy kSamplerTiled", "easy kolorsLoader", "easy latentCompositeMaskedWithCond", "easy latentNoisy", "easy lengthAnything", "easy loadImageBase64", "easy loadImagesForLoop", "easy loraNames", "easy loraPromptApply", "easy loraStack", "easy loraStackApply", "easy loraSwitcher", "easy makeImageForICLora", "easy mathFloat", "easy mathInt", "easy mathString", "easy mochiLoader", "easy multiAngle", "easy negative", "easy outputToList", "easy pipeBatchIndex", "easy pipeEdit", "easy pipeEditPrompt", "easy pipeIn", "easy pipeOut", "easy pipeToBasicPipe", "easy pixArtLoader", "easy pixels", "easy portraitMaster", "easy poseEditor", "easy positive", "easy preDetailerFix", "easy preMaskDetailerFix", "easy preSampling", "easy preSamplingAdvanced", "easy preSamplingCascade", "easy preSamplingCustom", "easy preSamplingDynamicCFG", "easy preSamplingLayerDiffusion", "easy preSamplingLayerDiffusionADDTL", "easy preSamplingNoiseIn", "easy preSamplingSdTurbo", "easy prompt", "easy promptAwait", "easy promptConcat", "easy promptLine", "easy promptList", "easy promptReplace", "easy pulIDApply", "easy pulIDApplyADV", "easy rangeFloat", "easy rangeInt", "easy removeLocalImage", "easy samLoaderPipe", "easy saveImageLazy", "easy saveText", "easy saveTextLazy", "easy seed", "easy seedList", "easy showAnything", "easy showAnythingLazy", "easy showLoaderSettingsNames", "easy showSpentTime", "easy showTensorShape", "easy simpleMath", "easy simpleMathDual", "easy sleep", "easy sliderControl", "easy stableDiffusion3API", "easy string", "easy stringJoinLines", "easy stringToFloatList", "easy stringToIntList", "easy styleAlignedBatchAlign", "easy stylesSelector", "easy sv3dLoader", "easy svdLoader", "easy tableEditor", "easy textIndexSwitch", "easy textSwitch", "easy ultralyticsDetectorPipe", "easy unSampler", "easy whileLoopEnd", "easy whileLoopStart", "easy wildcards", "easy wildcardsMatrix", "easy xyAny", "easy zero123Loader",
+])
 const has_seed_nodes = ["easy seed", "easy latentNoisy", "easy wildcards", "easy preSampling", "easy preSamplingAdvanced", "easy preSamplingNoiseIn", "easy preSamplingSdTurbo", "easy preSamplingCascade", "easy preSamplingDynamicCFG", "easy preSamplingLayerDiffusion", "easy fullkSampler", "easy fullCascadeKSampler"]
 const loader_nodes = ["easy fullLoader", "easy a1111Loader", "easy comfyLoader", "easy hyditLoader", "easy pixArtLoader"]
 const samplers_nodes = ["easy fullkSampler", "easy kSampler", "easy kSamplerCustom", "easy kSamplerTiled", "easy kSamplerLayerDiffusion", "easy kSamplerInpainting", "easy kSamplerDownscaleUnet", "easy kSamplerSDTurbo", "easy fullCascadeKSampler", "easy cascadeKSampler"]
@@ -531,32 +539,38 @@ app.registerExtension({
 
     nodeCreated(node) {
         // toggle widgets
-        if (node.comfyClass.startsWith("easy ")) {
+        if (OWN_NODES.has(node.comfyClass)) {
             if(node.widgets){
                 for (const w of node.widgets) {
                     if (!allow_widgets.includes(w.name)) continue
-                    // Nodes 2.0 (vue) widgets are class instances whose value accessor syncs to the
-                    // frontend's widget store; it lives on a base class up the prototype chain, so walk
-                    // the chain and chain to it, letting loaded/configured values reach the store.
-                    let protoValue, proto = w
-                    while (!protoValue && (proto = Object.getPrototypeOf(proto))) {
-                        protoValue = Object.getOwnPropertyDescriptor(proto, 'value')
-                    }
                     let widgetValue = w.value;
                     toggleLogic(node, w)
                     // Define getters and setters for widget values
                     Object.defineProperty(w, 'value', {
-                        get: _ => protoValue?.get ? protoValue.get.call(w) : widgetValue,
+                        get: _ => widgetValue,
                         set(newVal) {
                             if (newVal !== widgetValue) {
                                 widgetValue = newVal;
-                                protoValue?.set?.call(w, newVal)
+                                // Deferred to avoid mutating widget visibility mid-render (see drawNodeWidgets)
                                 requestAnimationFrame(_=>{
                                     toggleLogic(node, w)
                                 })
                             }
                         }
                     });
+                }
+
+                // Loading a saved workflow restores widget values synchronously via configure(),
+                // but the setter above only re-syncs visibility on the next animation frame. That
+                // leaves a window (e.g. app-mode widget capture) where visibility still reflects
+                // stale defaults. Re-run synchronously right after configure() settles.
+                const onConfigure = node.onConfigure
+                node.onConfigure = function () {
+                    onConfigure?.apply(this, arguments)
+                    for (const w of node.widgets) {
+                        if (!allow_widgets.includes(w.name)) continue
+                        toggleLogic(node, w)
+                    }
                 }
             }
 
@@ -752,17 +766,15 @@ function toggleLogic(node, widget) {
         case 'num_loras':
             var number_to_show = v + 1
             var mode = getWidgetByName(node, 'mode')?.value
-            requestAnimationFrame(_=>{
-                for (let i = 0; i < number_to_show; i++) {
-                    toggleWidget(node, getWidgetByName(node, 'lora_' + i + '_name'), true);
-                    toggleWidget(node, getWidgetByName(node, 'lora_' + i + '_strength'), mode === "simple" ? true : false);
-                    ['lora_' + i + '_model_strength', 'lora_' + i + '_clip_strength'].map(name => toggleWidget(node, getWidgetByName(node, name), mode === "simple" ? false : true))
-                }
-                for (let i = number_to_show; i < 99; i++) {
-                    ['lora_' + i + '_name', 'lora_' + i + '_strength', 'lora_' + i + '_model_strength', 'lora_' + i + '_clip_strength'].map(name => toggleWidget(node, getWidgetByName(node, name), false))
-                }
-                updateNodeHeight(node)
-            })
+            for (let i = 0; i < number_to_show; i++) {
+                toggleWidget(node, getWidgetByName(node, 'lora_' + i + '_name'), true);
+                toggleWidget(node, getWidgetByName(node, 'lora_' + i + '_strength'), mode === "simple" ? true : false);
+                ['lora_' + i + '_model_strength', 'lora_' + i + '_clip_strength'].map(name => toggleWidget(node, getWidgetByName(node, name), mode === "simple" ? false : true))
+            }
+            for (let i = number_to_show; i < 99; i++) {
+                ['lora_' + i + '_name', 'lora_' + i + '_strength', 'lora_' + i + '_model_strength', 'lora_' + i + '_clip_strength'].map(name => toggleWidget(node, getWidgetByName(node, name), false))
+            }
+            updateNodeHeight(node)
             break
         case 'num_controlnet':
             var number_to_show = v + 1
