@@ -543,14 +543,25 @@ app.registerExtension({
             if(node.widgets){
                 for (const w of node.widgets) {
                     if (!allow_widgets.includes(w.name)) continue
+                    // Nodes 2.0 widgets keep their value in the frontend widget store through an
+                    // accessor on BaseWidget. Shadowing it without forwarding writes leaves the
+                    // store at its default, so a loaded workflow shows the wrong value (for
+                    // example an easy loraStack toggle reverting to off).
+                    let protoValue, proto = w
+                    while (!protoValue && (proto = Object.getPrototypeOf(proto))) {
+                        const descriptor = Object.getOwnPropertyDescriptor(proto, 'value')
+                        if (descriptor?.get || descriptor?.set) protoValue = descriptor
+                    }
                     let widgetValue = w.value;
                     toggleLogic(node, w)
                     // Define getters and setters for widget values
                     Object.defineProperty(w, 'value', {
-                        get: _ => widgetValue,
+                        get: _ => protoValue?.get ? protoValue.get.call(w) : widgetValue,
                         set(newVal) {
-                            if (newVal !== widgetValue) {
-                                widgetValue = newVal;
+                            const changed = newVal !== widgetValue;
+                            widgetValue = newVal;
+                            protoValue?.set?.call(w, newVal)
+                            if (changed) {
                                 // Deferred to avoid mutating widget visibility mid-render (see drawNodeWidgets)
                                 requestAnimationFrame(_=>{
                                     toggleLogic(node, w)
